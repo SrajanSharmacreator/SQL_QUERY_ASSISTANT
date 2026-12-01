@@ -9,6 +9,8 @@ st.set_page_config(
 import os
 import re
 import google.generativeai as genai
+import certifi
+from urllib.parse import quote_plus
 from langchain_community.utilities import SQLDatabase
 from dotenv import load_dotenv
 
@@ -21,7 +23,7 @@ db_host = os.getenv("DB_HOST", "localhost")
 db_port = os.getenv("DB_PORT", "3306")
 db_name = os.getenv("DB_NAME", "mystore")
 
-db_uri = f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
+db_uri = f"mysql+pymysql://{quote_plus(db_user)}:{quote_plus(db_password)}@{db_host}:{db_port}/{db_name}"
 
 st.markdown("""
 <style>
@@ -37,11 +39,17 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+
+
 @st.cache_resource
 def init_database():
     try:
-        return SQLDatabase.from_uri(db_uri)
+        return SQLDatabase.from_uri(
+            db_uri,
+            engine_args={"connect_args": {"ssl": {"ca": certifi.where()}}}
+        )
     except Exception as e:
+        st.error(f"DB error: {e}")
         return None
 
 @st.cache_resource
