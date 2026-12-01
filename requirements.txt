@@ -1,0 +1,6 @@
+streamlit
+google-generativeai
+langchain-community
+sqlalchemy
+pymysql
+python-dotenv
